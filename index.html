@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shivi's Cafe — Menu &amp; Billing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">☕</div>
+        <div>
+          <h1 class="brand-title">Shivi's Cafe</h1>
+          <p class="brand-subtitle">Freshly Brewed Coffee, Bakery &amp; Cafe Bites</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="promo-pill" title="Automatic discount applied at billing">
+          <span class="promo-dot" aria-hidden="true"></span>
+          <span><strong>10% OFF</strong> above ₹500 &bull; <strong>20% OFF</strong> above ₹1000</span>
+        </div>
+        <button id="mobile-cart-btn" class="mobile-cart-btn" type="button" aria-label="Jump to order summary">
+          <span>Order</span>
+          <span id="mobile-cart-count" class="cart-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container main-layout no-print">
+    <!-- Left Column: Menu -->
+    <section class="menu-section" aria-label="Cafe Menu">
+      <div class="menu-toolbar">
+        <div class="section-heading">
+          <h2>Our Cafe Menu</h2>
+          <p>Select any item to choose your quantity and add it to your bill.</p>
+        </div>
+
+        <div class="search-box">
+          <label for="menu-search" class="sr-only">Search menu items</label>
+          <input
+            id="menu-search"
+            type="search"
+            placeholder="Search coffee, waffle, chai..."
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="category-tabs" role="tablist" aria-label="Menu Categories">
+        <button class="tab-btn active" type="button" data-category="all" role="tab" aria-selected="true">
+          All Items
+        </button>
+        <button class="tab-btn" type="button" data-category="beverages" role="tab" aria-selected="false">
+          Beverages
+        </button>
+        <button class="tab-btn" type="button" data-category="bakery" role="tab" aria-selected="false">
+          Bakery &amp; Desserts
+        </button>
+        <button class="tab-btn" type="button" data-category="snacks" role="tab" aria-selected="false">
+          Savory Bites
+        </button>
+      </div>
+
+      <!-- Menu Cards Grid -->
+      <div id="menu-grid" class="menu-grid"></div>
+
+      <div id="empty-menu-state" class="empty-menu-state hidden">
+        <p>No cafe items matched your search. Try another keyword or switch to All Items.</p>
+      </div>
+    </section>
+
+    <!-- Right Column: Order & Live Billing -->
+    <aside id="order-panel" class="order-panel" aria-label="Order Summary and Billing">
+      <div class="order-card">
+        <div class="order-header">
+          <div>
+            <h2>Your Order</h2>
+            <p class="order-sub">Review items &amp; generate final bill</p>
+          </div>
+          <span id="total-items-pill" class="items-pill">0 items</span>
+        </div>
+
+        <!-- Optional Customer / Table Info -->
+        <div class="customer-row">
+          <div class="input-group">
+            <label for="customer-name">Guest Name</label>
+            <input id="customer-name" type="text" placeholder="Walk-in Guest" maxlength="40" />
+          </div>
+          <div class="input-group table-group">
+            <label for="table-number">Table</label>
+            <input id="table-number" type="text" placeholder="T-01" maxlength="10" />
+          </div>
+        </div>
+
+        <div class="customer-phone-row">
+          <div class="input-group">
+            <label for="customer-phone">Customer Phone (for WhatsApp / SMS bill)</label>
+            <input
+              id="customer-phone"
+              type="tel"
+              inputmode="numeric"
+              placeholder="e.g. 9876543210"
+              maxlength="16"
+            />
+          </div>
+        </div>
+
+        <!-- Discount Progress Indicator -->
+        <div class="discount-tracker" aria-live="polite">
+          <div class="tracker-top">
+            <span id="discount-status-text">Add items above ₹500 for 10% OFF!</span>
+            <span id="discount-tier-badge" class="tier-badge">0% OFF</span>
+          </div>
+          <div class="progress-track">
+            <div id="discount-progress-bar" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="progress-markers">
+            <span>₹0</span>
+            <span>₹500 (10%)</span>
+            <span>₹1000 (20%)</span>
+          </div>
+        </div>
+
+        <!-- Cart Items List -->
+        <div id="cart-items-container" class="cart-items">
+          <div class="cart-empty">
+            <div class="cart-empty-icon" aria-hidden="true">🥐</div>
+            <p>Your order tray is empty.</p>
+            <span>Click <strong>+ Add Item</strong> on any menu item to enter quantity.</span>
+          </div>
+        </div>
+
+        <!-- Totals Breakdown -->
+        <div class="bill-breakdown">
+          <div class="bill-row">
+            <span>Subtotal</span>
+            <span id="summary-subtotal">₹0.00</span>
+          </div>
+          <div class="bill-row discount-row">
+            <span id="summary-discount-label">Discount (0%)</span>
+            <span id="summary-discount-amount">-₹0.00</span>
+          </div>
+          <div class="bill-divider"></div>
+          <div class="bill-row grand-total">
+            <span>Total Payable</span>
+            <span id="summary-total">₹0.00</span>
+          </div>
+        </div>
+
+        <!-- Order Actions -->
+        <div class="order-actions">
+          <button id="generate-bill-btn" class="btn btn-primary btn-block" type="button" disabled>
+            Generate &amp; Print Bill
+          </button>
+          <button id="clear-order-btn" class="btn btn-ghost btn-block" type="button" disabled>
+            Clear Order
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Quantity Prompt Modal -->
+  <div id="qty-modal" class="modal-backdrop no-print hidden" role="dialog" aria-modal="true" aria-labelledby="qty-modal-title">
+    <div class="modal-card qty-modal-card">
+      <button id="qty-modal-close" class="modal-close" type="button" aria-label="Close quantity prompt">&times;</button>
+
+      <div class="qty-item-preview">
+        <img id="qty-item-img" src="" alt="" />
+        <div>
+          <span id="qty-item-category" class="qty-category"></span>
+          <h3 id="qty-modal-title">Item Name</h3>
+          <p id="qty-item-price" class="qty-unit-price">₹0 each</p>
+        </div>
+      </div>
+
+      <form id="qty-form" class="qty-form">
+        <label for="qty-input" class="qty-prompt-label">How many would you like to add?</label>
+
+        <div class="qty-stepper">
+          <button id="qty-decrease" class="stepper-btn" type="button" aria-label="Decrease quantity">&minus;</button>
+          <input
+            id="qty-input"
+            type="number"
+            min="1"
+            max="99"
+            value="1"
+            required
+          />
+          <button id="qty-increase" class="stepper-btn" type="button" aria-label="Increase quantity">+</button>
+        </div>
+
+        <div class="quick-qty-row" aria-label="Quick quantity presets">
+          <button class="quick-qty-btn" type="button" data-qty="1">1</button>
+          <button class="quick-qty-btn" type="button" data-qty="2">2</button>
+          <button class="quick-qty-btn" type="button" data-qty="3">3</button>
+          <button class="quick-qty-btn" type="button" data-qty="5">5</button>
+        </div>
+
+        <div class="qty-live-preview">
+          <span>Item Total:</span>
+          <strong id="qty-preview-total">₹0.00</strong>
+        </div>
+
+        <div class="modal-actions">
+          <button id="qty-cancel-btn" class="btn btn-ghost" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Add to Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Printable Bill / Receipt Modal -->
+  <div id="bill-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="receipt-cafe-name">
+    <div class="modal-card bill-modal-card">
+      <div class="bill-modal-topbar no-print">
+        <h3>Final Cafe Bill</h3>
+        <button id="bill-modal-close" class="modal-close static-close" type="button" aria-label="Close bill">&times;</button>
+      </div>
+
+      <!-- Printable Receipt Area -->
+      <div id="printable-receipt" class="receipt-paper">
+        <div class="receipt-header">
+          <div class="receipt-logo">☕</div>
+          <h2 id="receipt-cafe-name">SHIVI'S CAFE</h2>
+          <p class="receipt-tagline">Artisan Coffee, Fresh Bakes &amp; Warm Vibes</p>
+          <p class="receipt-meta">Bill No: <span id="receipt-number">#SC-1001</span></p>
+          <p class="receipt-meta">Date: <span id="receipt-datetime"></span></p>
+          <p class="receipt-meta">Guest: <span id="receipt-guest">Walk-in Guest</span> &bull; Table: <span id="receipt-table">T-01</span></p>
+          <p id="receipt-phone-row" class="receipt-meta hidden">Phone: <span id="receipt-phone"></span></p>
+        </div>
+
+        <div class="receipt-divider"></div>
+
+        <table class="receipt-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th class="num">Qty</th>
+              <th class="num">Rate</th>
+              <th class="num">Amt</th>
+            </tr>
+          </thead>
+          <tbody id="receipt-items-body"></tbody>
+        </table>
+
+        <div class="receipt-divider"></div>
+
+        <div class="receipt-totals">
+          <div class="receipt-row">
+            <span>Subtotal</span>
+            <span id="receipt-subtotal">₹0.00</span>
+          </div>
+          <div class="receipt-row" id="receipt-discount-row">
+            <span id="receipt-discount-label">Discount (0%)</span>
+            <span id="receipt-discount-amount">-₹0.00</span>
+          </div>
+          <div class="receipt-divider thin"></div>
+          <div class="receipt-row receipt-grand">
+            <span>NET PAYABLE</span>
+            <span id="receipt-grand-total">₹0.00</span>
+          </div>
+        </div>
+
+        <div id="receipt-savings-banner" class="receipt-savings hidden"></div>
+
+        <div class="receipt-divider"></div>
+
+        <div class="receipt-footer">
+          <p>Thank you for visiting Shivi's Cafe!</p>
+          <p class="receipt-small">10% OFF above ₹500 &bull; 20% OFF above ₹1000</p>
+          <p class="receipt-small">Have a brew-tiful day ahead!</p>
+        </div>
+      </div>
+
+      <div class="bill-send-panel no-print">
+        <label for="bill-phone-input">Send Bill to Customer Phone</label>
+        <div class="bill-send-row">
+          <input
+            id="bill-phone-input"
+            type="tel"
+            inputmode="numeric"
+            placeholder="10-digit mobile or +91..."
+            maxlength="16"
+          />
+          <button id="send-whatsapp-btn" class="btn btn-whatsapp" type="button">WhatsApp</button>
+          <button id="send-sms-btn" class="btn btn-ghost" type="button">SMS</button>
+        </div>
+      </div>
+
+      <div class="bill-modal-actions no-print">
+        <button id="print-bill-btn" class="btn btn-primary" type="button">Print Bill</button>
+        <button id="new-order-btn" class="btn btn-secondary" type="button">Start New Order</button>
+        <button id="edit-order-btn" class="btn btn-ghost" type="button">Back to Edit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
